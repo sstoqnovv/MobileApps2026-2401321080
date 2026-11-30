@@ -26,6 +26,7 @@ import com.example.maintenancelog.ui.LogListAdapter
 import com.example.maintenancelog.ui.LogListUiState
 import com.example.maintenancelog.ui.LogListViewModel
 import com.example.maintenancelog.ui.MaintenanceLogCsvExporter
+import com.example.maintenancelog.ui.stats.StatsActivity
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
@@ -59,6 +60,11 @@ class LogListFragment : Fragment(R.layout.fragment_log_list) {
             when (item.itemId) {
                 R.id.action_toggle_theme -> {
                     toggleTheme()
+                    true
+                }
+
+                R.id.action_stats -> {
+                    startActivity(Intent(requireContext(), StatsActivity::class.java))
                     true
                 }
 
@@ -189,6 +195,9 @@ class LogListFragment : Fragment(R.layout.fragment_log_list) {
                 if (isDark) R.string.switch_to_light_theme else R.string.switch_to_dark_theme
             )
             MenuItemCompat.setIconTintList(this, iconTint)
+        }
+        binding.toolbar.menu.findItem(R.id.action_stats)?.let { item ->
+            MenuItemCompat.setIconTintList(item, iconTint)
         }
         binding.toolbar.menu.findItem(R.id.action_export)?.let { item ->
             MenuItemCompat.setIconTintList(item, iconTint)

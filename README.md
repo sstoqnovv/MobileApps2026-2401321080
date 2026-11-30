@@ -15,6 +15,7 @@ MaintenanceLog is a small Android application for keeping a personal log of vehi
 - **Form validation** - title and category are required, the cost must be a valid non-negative number, and input is trimmed before saving. The date defaults to today when left empty.
 - **MaterialDatePicker** - the date field opens a Material 3 date picker; the selected date is stored as local midnight in epoch milliseconds.
 - **Cost summary** - a dedicated summary card shows the number of currently visible entries and their total cost, formatted with the device locale and currency.
+- **Statistics screen** - a dedicated `StatsActivity` shows the total number of entries, total and average spend, plus a per-category breakdown with entry count, total, average and percentage of overall spending, sorted by total cost.
 - **CSV export and share** - exports the currently visible maintenance entries to a UTF-8 CSV file (with a summary total row) in app cache and shares it via `FileProvider` and the Android share sheet.
 - **Category badges** - each list entry displays a category-specific vector icon on a tinted circular badge, making entries easier to scan.
 - **Light and Dark theme** - Material 3 `DayNight` theme with separate light and dark palettes. A toolbar button in the log list switches between light and dark mode, and the choice is stored in `SharedPreferences` and restored on the next launch. Without a saved choice, the app follows the system theme.
@@ -33,8 +34,13 @@ MaintenanceLog is a small Android application for keeping a personal log of vehi
    - Add or edit an entry: title, description, category, date and cost.
    - Category autocomplete with common values (`Engine`, `Oil`, `Tires`, `Brakes`, `Filters`, `Inspection`, `Other`); free text is also accepted.
    - Save validation and a delete action with confirmation for existing entries.
+3. **Statistics** (`StatsActivity`)
+   - Opened from the statistics action in the log list toolbar.
+   - Shows total entries, total spent and average cost.
+   - Shows a per-category breakdown with entry count, total, average and percentage of the overall spend, sorted by total cost descending.
+   - Includes a dedicated empty state when no entries exist.
 
-Navigation is handled by the Android Navigation Component (`res/navigation/nav_graph.xml`) with a `logId` argument; `0` means a new entry.
+Navigation between the list and detail screens is handled by the Android Navigation Component (`res/navigation/nav_graph.xml`) with a `logId` argument; `0` means a new entry. The statistics screen is started as a separate activity with `MainActivity` as its parent.
 
 ## Technology stack
 
@@ -110,7 +116,8 @@ app/src/main/java/com/example/maintenancelog/
 │   ├── remote/       # Retrofit service, DTO and mappers
 │   └── repository/   # Repository contract and implementation
 ├── di/               # Hilt modules
-└── ui/               # ViewModels, UI states and RecyclerView adapter
+└── ui/               # ViewModels, UI states, adapters and CSV exporter
+    └── stats/        # Statistics activity, ViewModel, UI state and category adapter
 
 app/src/test/java/com/example/maintenancelog/       # JVM unit tests and fakes
 app/src/androidTest/java/com/example/maintenancelog/ # Room DAO instrumented tests
@@ -159,6 +166,7 @@ These tests use `kotlinx-coroutines-test`, `MainDispatcherRule` and in-memory fa
 - list loading, summary calculation, text search, category filtering and sync failures (`LogListViewModelTest`);
 - validation, create/update/load/delete flows (`LogDetailViewModelTest`);
 - Room/remote repository behavior and refresh error handling (`MaintenanceLogRepositoryTest`);
+- statistics totals, averages, category grouping and empty state (`StatsViewModelTest`);
 - CSV formatting, escaping, empty exports and summary totals (`MaintenanceLogCsvExporterTest`).
 
 An HTML report is available at `app/build/reports/tests/testDebugUnitTest/index.html`.

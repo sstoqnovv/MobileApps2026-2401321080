@@ -37,4 +37,16 @@
     <string name="export_failed">Failed to export maintenance logs.</string>
     <string name="export_share_title">Share maintenance log</string>
     <string name="export_share_subject">Maintenance log export</string>
+    <string name="stats_title">Statistics</string>
+    <string name="stats_entries_label">Entries</string>
+    <string name="stats_total_cost_label">Total spent</string>
+    <string name="stats_average_cost_label">Average</string>
+    <string name="stats_by_category_title">Spending by category</string>
+    <string name="stats_category_average">Average %1$s</string>
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_empty_message">Add maintenance entries to see totals and a category breakdown.</string>
+    <plurals name="stats_category_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
 </resources>
