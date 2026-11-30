@@ -24,7 +24,7 @@ MaintenanceLog is a small Android application for keeping a personal log of vehi
 ## Screens
 
 1. **Maintenance Log list** (`LogListFragment`)
-   - Toolbar with a CSV export action and a light/dark theme toggle.
+   - Toolbar with statistics, CSV export and light/dark theme actions.
    - Search field, category filter chips and a summary card with the entry count and total cost.
    - RecyclerView with all entries ordered by date (newest first); each row has a category icon and color badge.
    - Pull-to-refresh for remote synchronization.
@@ -41,6 +41,17 @@ MaintenanceLog is a small Android application for keeping a personal log of vehi
    - Includes a dedicated empty state when no entries exist.
 
 Navigation between the list and detail screens is handled by the Android Navigation Component (`res/navigation/nav_graph.xml`) with a `logId` argument; `0` means a new entry. The statistics screen is started as a separate activity with `MainActivity` as its parent.
+
+## Why a separate StatsActivity?
+
+`StatsActivity` is a second, purpose-built screen for analytics and is intentionally kept apart from the main log screen:
+
+- **Separation of concerns** - `LogListFragment` stays focused on day-to-day record management: CRUD, search, category filters, pull-to-refresh and CSV export. `StatsActivity` focuses only on summarizing spending, so the list screen does not become overloaded with reporting UI and logic.
+- **Focused analytics** - it shows the total number of entries, total spend and average cost per entry, plus a per-category breakdown with entry count, total, average and percentage of the overall spend, sorted by total cost descending. An empty state is shown when there are no records.
+- **Entry point** - it is opened with an `Intent` from the statistics action in the log list toolbar. `LogListFragment` starts `StatsActivity`, and `MainActivity` is declared as its parent activity in `AndroidManifest.xml` for correct back navigation.
+- **Shared data and theme** - `StatsViewModel` reads the same `MaintenanceRepository` and Room flow as the list screen, so there is no second data source or duplicated database. `StatsActivity` uses the same Material 3 `DayNight` theme, colors and light/dark preference, so it follows the app theme automatically.
+
+This keeps the management workflow and the reporting workflow independent while both remain built on the same offline-first data layer.
 
 ## Technology stack
 
@@ -76,7 +87,7 @@ MaintenanceRepository
 ```
 
 - Hilt provides the database, DAO, API service and repository through `DatabaseModule`, `NetworkModule` and `RepositoryModule`.
-- The UI observes `StateFlow` from `LogListViewModel` and `LogDetailViewModel`; fragments render state and forward user actions to the ViewModels.
+- The UI observes `StateFlow` from `LogListViewModel`, `LogDetailViewModel` and `StatsViewModel`; fragments and activities render state and forward user actions to the ViewModels.
 - `MaintenanceRepositoryImpl` exposes the Room `Flow` of entries. The list ViewModel applies text/category filters and recalculates the total cost for the visible entries.
 - Writes go to Room first. The repository then calls the REST API from a background `CoroutineScope`; create/update/delete synchronization is best-effort and does not block the UI.
 - Pull-to-refresh calls `GET /maintenance-logs`, maps DTOs with a non-null id to Room entities and upserts them with `insertAll` (`REPLACE`). The Room `Flow` then updates the UI automatically.
